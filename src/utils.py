@@ -1,0 +1,84 @@
+import re
+from difflib import SequenceMatcher
+
+
+def extract_emails(paragraph: str) -> list[str]:
+    """
+    Extract all valid email addresses from a paragraph.
+    Returns empty list if none found.
+    """
+
+    if not isinstance(paragraph, str) or not paragraph:
+        return []
+
+    email_regex = re.compile(
+        r"""
+        (?<![a-zA-Z0-9._%+-])
+        [a-zA-Z0-9._%+-]+
+        @
+        (?:[a-zA-Z0-9-]+\.)+
+        [a-zA-Z]{2,}
+        """,
+        re.VERBOSE,
+    )
+
+    matches = email_regex.findall(paragraph)
+
+    # Clean trailing punctuation safely
+    cleaned = [
+        email.rstrip(".,);:]>\"'")
+        for email in matches
+    ]
+
+    # Remove duplicates while preserving order
+    return list(dict.fromkeys(cleaned))
+
+
+def name_email_similarity(full_name: str, email: str) -> float:
+    """
+    Compute similarity score (0.0–1.0) between a full name and an email address.
+
+    The function compares:
+    - Full normalized name
+    - First + last combination
+    - Individual name parts
+
+    Returns:
+        float: similarity score between 0.0 and 1.0
+    """
+
+    def _normalize(text: str) -> str:
+        """Lowercase and remove non-alphanumeric characters."""
+        return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+    if not full_name or not email:
+        return 0.0
+
+    email_local = email.split("@")[0]
+    email_clean = _normalize(email_local)
+
+    name_parts = [
+        _normalize(part) for part in full_name.split() if part.strip()
+    ]
+
+    if not name_parts:
+        return 0.0
+
+    full_joined = "".join(name_parts)
+
+    scores = []
+
+    # Compare full joined name
+    scores.append(SequenceMatcher(None, full_joined, email_clean).ratio())
+
+    # Compare first + last (if exists)
+    if len(name_parts) >= 2:
+        first_last = name_parts[0] + name_parts[-1]
+        scores.append(SequenceMatcher(None, first_last, email_clean).ratio())
+
+    # Compare individual parts
+    for part in name_parts:
+        scores.append(SequenceMatcher(None, part, email_clean).ratio())
+
+    return max(scores)
