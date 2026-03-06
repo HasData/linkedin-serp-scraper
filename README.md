@@ -2,7 +2,7 @@
 ![Requests](https://img.shields.io/badge/requests-enabled-2ea44f)
 ![dotenv](https://img.shields.io/badge/config-.env-orange)
 
-# Draft 4
+# Draft 5
 # Extract LinkedIn profiles from Google SERP API
 [![HasData_bannner](assets/banner.png)](https://hasdata.com/?utm_source=github&utm_medium=repo&utm_campaign=extract-emails-from-google-search)
 
@@ -114,11 +114,9 @@ The scripts load this variable automatically with `python-dotenv`.
 
 The simplest example. It:
 
-1. builds a search query for one person
-2. requests Google SERP data from HasData
-3. extracts every email found in the organic result snippets
-4. prints the matches
-5. Outputs a file in output/profiles_step_1.json
+1. uses HasData Google SERP to search LinkedIn profiles.
+2. scans 50 pages per query.
+3. outputs a file in `output/profiles_step_1.json`
 
 Run:
 
@@ -131,10 +129,10 @@ python src/example_1.py
 
 Single-person matching mode. It:
 
-1. searches for one person and company
-2. extracts emails from snippets
-3. scores each email against the target name
-4. prints the best candidate
+1. reads the data from `output/profiles_step_1.json`
+2. uses LLM to understand the search results
+3. extracts full name, company name, location, job title etc.
+4. outputs a file in `output/profiles_step_2.json`
 
 Run:
 
@@ -146,10 +144,10 @@ python src/example_2.py
 
 Batch mode for multiple people from CSV. It:
 
-1. reads `people_info.csv`
-2. searches for each person
-3. finds the best matching email
-4. prints the result person by person
+1. reads the data from `output/profiles_step_2.json`
+2. uses HasData Google SERP api to search emails
+3. finds the best matching email with confidence score
+4. outputs a file with update info in `output/profiles_step_3.json`
 
 Run:
 
@@ -161,10 +159,10 @@ python src/example_3.py
 
 Batch mode for multiple people from CSV. It:
 
-1. reads `people_info.csv`
-2. searches for each person
-3. finds the best matching email
-4. prints the result person by person
+1. reads the data from `output/profiles_step_2.json`
+2. searches the companies the LLM found from LinkedIn profiles
+3. using a LLM extracts company ceo, headquarters, industry involved, etc.
+4. outputs a file with update info in `output/companies_step_4.json`
 
 Run:
 

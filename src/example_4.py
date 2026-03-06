@@ -3,23 +3,27 @@ from llm import extract_company_info
 from utils import write_json_from_output_folder, read_json_from_output_folder
 
 
-def get_company_data(query, pages=1):
+def get_company_data(query):
     scraped_data = []
-    for page_idx in range(pages):
-        data = get_data(query, at_page=page_idx*10)
+    data = get_data(query)
 
-        if not 'organicResults' in data:
-            print(f'\nNo more results found at page: {page_idx} \nFor this Query: {query}\n')
-            break
+    if not 'organicResults' in data:
+        return [{
+            'title': '',
+            'link': '',
+            'source': '',
+            "snippet": '',
+            'displayed_link': '',
+        }]
 
-        for idx, result in enumerate(data['organicResults']):
-            scraped_data.append({
-                'title': result.get('title', ''),
-                'link': result.get('link', ''),
-                'source': result.get('source', ''),
-                "snippet": result.get('snippet', ''),
-                'displayed_link': result.get('displayedLink', ''),
-            })
+    for idx, result in enumerate(data['organicResults']):
+        scraped_data.append({
+            'title': result.get('title', ''),
+            'link': result.get('link', ''),
+            'source': result.get('source', ''),
+            "snippet": result.get('snippet', ''),
+            'displayed_link': result.get('displayedLink', ''),
+        })
     return scraped_data
 
 
@@ -44,9 +48,12 @@ def main():
         scraped_headquarters = get_company_data(f"{company_to_search} headquarters")
         scraped_combined = [*scraped_linkedin, *scraped_ceo, *scraped_headquarters]
 
-        llm_input = f'Extract info on this company called "{company_to_search}", the information you scrape has to match the name of the company\n'
-        llm_input += f'Given these google search results, extract information only on the company {company_to_search}:\n'
-        llm_input += f'Not all information or maybe none of the information is related to the company {company_to_search} only extract related info from the search results\n\n'
+        llm_input = f"""
+        Extract info on this company called "{company_to_search}", the information you scrape has to match the name of the company
+        Given these google search results, extract information only on the company {company_to_search}
+        Not all information or maybe none of the information is related to the company {company_to_search} only extract related info from the search results\n\n
+        """
+
         for idx, scraped_item in enumerate(scraped_combined):
             llm_input += f'\nGoogle Search Result {idx+1}:\n'
             llm_input += f"{scraped_item['title']}\n"
@@ -60,7 +67,7 @@ def main():
         company_data.append({
             'company_name': profile['company_name'],
             'company_industry': llm_company_data['company_industry'],
-            'company_ceo': llm_company_data['company_linkedin_url'],
+            'company_ceo': llm_company_data['company_ceo'],
             'company_headquarters': llm_company_data['company_headquarters'],
             'company_linkedin': llm_company_data['company_linkedin_url'],
             'linkedin_followers': llm_company_data['linkedin_followers'],
