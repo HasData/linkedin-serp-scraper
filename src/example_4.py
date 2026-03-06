@@ -24,10 +24,16 @@ def get_company_data(query, pages=1):
 
 
 def main():
+    """
+    This function with the help of AI extracts company information given a file that include a list of company names.
+    The extracted info will be saved in the output folder with the filename 'companies_step_4.json'.
+    """
+
     completed_profiles = read_json_from_output_folder('profiles_step_3.json')
+    profiles_with_company = [x for x in completed_profiles if x["company_name"]]
     company_data = []
 
-    for profile in completed_profiles:
+    for profile in profiles_with_company:
         if not profile['company_name']:
             continue
 
@@ -61,6 +67,7 @@ def main():
         })
 
         write_json_from_output_folder('companies_step_4.json', company_data)
+        print(f'Progress: {(len(company_data)/len(profiles_with_company)*100):.1f}%')
 
 
 if __name__ == '__main__':

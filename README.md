@@ -2,7 +2,7 @@
 ![Requests](https://img.shields.io/badge/requests-enabled-2ea44f)
 ![dotenv](https://img.shields.io/badge/config-.env-orange)
 
-# Draft 2
+# Draft 4
 # Extract LinkedIn profiles from Google SERP API
 [![HasData_bannner](assets/banner.png)](https://hasdata.com/?utm_source=github&utm_medium=repo&utm_campaign=extract-emails-from-google-search)
 
@@ -14,9 +14,10 @@ Companion code for a YouTube video showing how to find publicly visible LinkedIn
 
 This repository includes small Python examples for:
 
-- extracting every LinkedIn profile found in search results
-- extracting their full name, email, job title and location with the help of AI
-- processing a CSV file with fresh leads containing all the information we extracted
+- Scraping LinkedIn profiles of people with the given Industry, Job Title and Location
+- Extracting info like full name, location, job title etc. From a given file of profiles with the help of AI.
+- Extracting the email of every person in a given file.
+- Extracting company information given a file that include a list of company names, With the help of AI
 
 ## Quick Start
 
@@ -38,43 +39,47 @@ Run the batch example:
 python src/example_1.py
 ```
 
-## What This Project Does
-
-The scripts build a Google-style search query from a person's name, company, and the word `email`, send that query to the HasData SERP API, and scan returned snippets for email addresses.
-
-For matching mode, the project also compares the discovered email addresses with the target person's name and returns the closest candidate.
 
 ## Workflow
 
 ```text
-Edit this
+Scrape LinkedIn profiles of people with Google SERP 
        |
        v
-don't forget to change this
+Inference those profiles with AI to extract names, location, followers, company they work on, etc. Automatically
        |
        v
-Return all matches or best match
+From the AI extractions we can use the name and Google SERP api with the keyword "email" to enrich the data with emails
+       |
+       v
+From the AI extracted company names we can use Google SERP api to get more info on the company.
+       |
+       v
+Save all the information and all the steps in JSON and CSV files.
 ```
 
 ## Project Structure
 
 ```text
 extract-emails-from-google-search/
+|-- assets/
+    |-- banner.png
+    |-- youtube-preview.png
+|-- output/
 |-- src/
+    |-- __init__.py 
     |-- api.py 
     |-- example_1.py 
     |-- example_2.py 
     |-- example_3.py 
+    |-- example_4.py 
     |-- llm.py 
     |-- utils.py 
 |-- .env
 |-- .gitignore
-|-- banner.png
 |-- LICENSE
 |-- README.md
 |-- requirements.txt
-|-- us_states.csv
-|-- youtube-preview.png
 ```
 
 ## Requirements
@@ -101,22 +106,11 @@ LLM_SITE=your_llm_site_here
 
 The scripts load this variable automatically with `python-dotenv`.
 
-## Input File
-
-Example 1 script reads data from the states we want to scrape from `us_states.csv`.
-
-Expected format:
-
-```csv
-"State","Abbreviation"
-"Alabama","AL"
-"Alaska","AK"
-```
 
 ## Scripts
 
 ---
-### `src/example_2.py`
+### `src/example_1.py`
 
 The simplest example. It:
 
@@ -124,12 +118,13 @@ The simplest example. It:
 2. requests Google SERP data from HasData
 3. extracts every email found in the organic result snippets
 4. prints the matches
+5. Outputs a file in output/profiles_step_1.json
 
 Run:
 
 
 ```bash
-python src/example_2.py
+python src/example_1.py
 ```
 ---
 ### `src/example_2.py`
@@ -162,36 +157,29 @@ Run:
 python src/example_3.py
 ```
 ---
+### `src/example_4.py`
 
-## How Matching Works
+Batch mode for multiple people from CSV. It:
 
-Matching logic lives in `utils.py`.
+1. reads `people_info.csv`
+2. searches for each person
+3. finds the best matching email
+4. prints the result person by person
 
-- `extract_emails()` finds valid email patterns in snippet text
-- `name_email_similarity()` compares the email local part with the target name
-- the highest similarity score wins
+Run:
 
-This is intentionally lightweight and easy to explain in a video, not a full identity-resolution system.
-
-## Example Search Pattern
-
-The scripts generate a query in this form:
-
-```text
-"FirstName" "LastName" CompanyName email
+```bash
+python src/example_4.py
 ```
+---
 
-Example:
-
-```text
-"Roman" "Milyushkevich" Hasdata email
-```
 
 ## Notes
 
 - Results depend on what Google snippets expose at request time.
 - This approach only finds emails that appear publicly in search snippets.
 - Accuracy is limited when multiple people share similar names.
+- There's a small chance the LLM might hallucinate.
 - API usage depends on your HasData account and quota.
 
 ## Why This Repo Exists

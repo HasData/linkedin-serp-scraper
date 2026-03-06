@@ -1,35 +1,22 @@
 import os
 import re
+import csv
 import json
 from difflib import SequenceMatcher
 
 
 def read_json_from_output_folder(file_name: str) -> dict:
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    file_path = os.path.join(script_dir, '..', file_name)
+    file_path = os.path.join(script_dir, '..', 'output', file_name)
     with open(file_path, 'r') as f:
         return json.load(f)
 
 
 def write_json_from_output_folder(file_name: str, data) -> None:
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    file_path = os.path.join(script_dir, '..', file_name)
+    file_path = os.path.join(script_dir, '..', 'output', file_name)
     with open(file_path, 'w') as f:
         json.dump(data, f, indent=4)
-
-
-def get_unique_profiles():
-    combined_profiles = read_json_from_output_folder('profiles_step_1.json')
-    seen = set()
-    unique_data = []
-
-    for item in combined_profiles:
-        linkedin_url = item.get('linkedin')
-        if linkedin_url and linkedin_url not in seen:
-            seen.add(linkedin_url)
-            unique_data.append(item)
-
-    return unique_data
 
 
 def get_profiles_batches(profiles: list, batch_size: int=40) -> list:

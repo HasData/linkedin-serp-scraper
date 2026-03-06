@@ -1,21 +1,29 @@
-import os
-from dotenv import load_dotenv
 from llm import extract_person_info
-from utils import get_unique_profiles, get_profiles_batches, write_json_from_output_folder
+from utils import get_profiles_batches, write_json_from_output_folder, read_json_from_output_folder
 
 
-load_dotenv()
+def remove_duplicates(profiles):
+    seen = set()
+    unique_data = []
 
-HAS_DATA_API_KEY = os.getenv('HAS_DATA_API_KEY')
-URL = 'https://api.hasdata.com/scrape/google/serp'
-HEADERS = {
-    'x-api-key': HAS_DATA_API_KEY,
-    'Content-Type': "application/json"
-}
+    for item in profiles:
+        linkedin_url = item.get('linkedin')
+        if linkedin_url and linkedin_url not in seen:
+            seen.add(linkedin_url)
+            unique_data.append(item)
+
+    return unique_data
 
 
 def main():
-    unique_profiles = get_unique_profiles()
+    """
+    This function with the help of AI extracts info like full name, location, job title etc. From a given file of profiles.
+    The extracted info will be saved in the output folder with the filename 'profiles_step_2.json'.
+    """
+
+    profiles = read_json_from_output_folder('profiles_step_1.json')
+    unique_profiles = remove_duplicates(profiles)
+
     profiles_batches = get_profiles_batches(unique_profiles, batch_size=40)
     formatted_results = []
 
@@ -31,7 +39,8 @@ def main():
         llm_extracted_info = extract_person_info(llm_input).model_dump()
         formatted_results.extend(llm_extracted_info['profiles'])
         write_json_from_output_folder('profiles_step_2.json', formatted_results)
-        print(f'LLM Progress: {(len(formatted_results)/len(unique_profiles)*100):.1f}%')
+        print(f'Progress: {(len(formatted_results)/len(unique_profiles)*100):.1f}%')
+
 
 if '__main__' == __name__:
     main()

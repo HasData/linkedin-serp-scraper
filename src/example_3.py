@@ -1,31 +1,16 @@
-import os
-import requests
-from dotenv import load_dotenv
+import api
 from utils import extract_emails, name_email_similarity, read_json_from_output_folder, write_json_from_output_folder
 
 
-load_dotenv()
-
-HAS_DATA_API_KEY = os.getenv('HAS_DATA_API_KEY')
-URL = 'https://api.hasdata.com/scrape/google/serp'
-HEADERS = {
-    'x-api-key': HAS_DATA_API_KEY,
-    'Content-Type': "application/json"
-}
-
-
 def get_person_email(term_to_search, person_first_name, person_last_name):
-    params = {"q": term_to_search}
-
-    response = requests.get(url=URL, params=params, headers=HEADERS)
-    response = response.json()
+    response = api.get_data(term_to_search)
 
     most_similar_email = ''
     max_similarity_so_far = 0
 
     if not 'organicResults' in response:
         print(f'\nNo more results found from this query: {term_to_search} \n')
-        return most_similar_email
+        return most_similar_email, max_similarity_so_far
 
     for result in response['organicResults']:
         snippet = result['snippet']
@@ -33,15 +18,19 @@ def get_person_email(term_to_search, person_first_name, person_last_name):
         emails = extract_emails(snippet)
         for email in emails:
             score = name_email_similarity(full_name, email)
-            if score > 0.7 and score > max_similarity_so_far:
+            if score > max_similarity_so_far:
                 max_similarity_so_far = score
                 most_similar_email = email
-                print(f'Similarity score of {score} for email: {email} query: {term_to_search}')
 
     return most_similar_email, max_similarity_so_far
 
 
 def main():
+    """
+    This function extracts the email of every person in the given file.
+    The extracted info will be saved in the output folder with the filename 'profiles_step_3.json'.
+    """
+
     profiles_completed = []
     llm_profiles = read_json_from_output_folder('profiles_step_2.json')
     for llm_profile in llm_profiles:
@@ -73,7 +62,7 @@ def main():
             'linkedin_url': linkedin_url,
         })
         write_json_from_output_folder('profiles_step_3.json', profiles_completed)
-
+        print(f'Progress: {(len(profiles_completed)/len(llm_profiles)*100):.1f}%')
 
 
 if '__main__' == __name__:
