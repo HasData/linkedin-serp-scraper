@@ -68,7 +68,9 @@ def main():
                 query = f'{site_to_scrape} "{job_title}" "{industry}" "{state}"'
                 profiles = get_linkedin_profiles(query, pages=max_pages_per_query)
                 combined_profiles.extend(profiles)
-                save_json_to_output_folder('profiles_step_1.json', combined_profiles)
+                save_json_to_output_folder('json_profiles_step_1.json', combined_profiles)
+                save_csv_to_output_folder('csv_profiles_step_1.csv', combined_profiles)
+
                 print(f'Progress: {((len(combined_profiles) / num_profiles_to_scrape) * 100):.1f}%')
 
                 if len(combined_profiles) >= num_profiles_to_scrape:

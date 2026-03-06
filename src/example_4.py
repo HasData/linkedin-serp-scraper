@@ -33,7 +33,7 @@ def main():
     The extracted info will be saved in the output folder with the filename 'companies_step_4.json'.
     """
 
-    completed_profiles = read_json_from_output_folder('profiles_step_3.json')
+    completed_profiles = read_json_from_output_folder('json_profiles_step_3.json')
     profiles_with_company = [x for x in completed_profiles if x["company_name"]]
     company_data = []
 

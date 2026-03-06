@@ -35,7 +35,7 @@ def main():
     """
 
     profiles_completed = []
-    llm_profiles = read_json_from_output_folder('profiles_step_2.json')
+    llm_profiles = read_json_from_output_folder('json_profiles_step_2.json')
     for llm_profile in llm_profiles:
         first_name = llm_profile['first_name']
         last_name = llm_profile['last_name']

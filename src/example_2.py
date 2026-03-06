@@ -21,7 +21,7 @@ def main():
     The extracted info will be saved in the output folder with the filename 'profiles_step_2.json'.
     """
 
-    profiles = read_json_from_output_folder('profiles_step_1.json')
+    profiles = read_json_from_output_folder('json_profiles_step_1.json')
     unique_profiles = remove_duplicates(profiles)
 
     profiles_batches = get_profiles_batches(unique_profiles, batch_size=40)
