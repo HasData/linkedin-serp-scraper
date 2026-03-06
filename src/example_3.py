@@ -1,18 +1,21 @@
 import api
-from utils import extract_emails, name_email_similarity, read_json_from_output_folder, write_json_from_output_folder
-
+from utils import extract_emails, name_email_similarity, read_json_from_output_folder, save_json_to_output_folder, save_csv_to_output_folder
 
 def get_person_email(term_to_search, person_first_name, person_last_name):
-    response = api.get_data(term_to_search)
-
     most_similar_email = ''
     max_similarity_so_far = 0
 
-    if not 'organicResults' in response:
-        print(f'\nNo more results found from this query: {term_to_search} \n')
+    data = api.get_data(term_to_search)
+    if not 'organicResults' in data:
         return most_similar_email, max_similarity_so_far
 
-    for result in response['organicResults']:
+    scraped_results = []
+    for result in data['organicResults']:
+        scraped_results.append({
+            "snippet": result.get('snippet', ''),
+        })
+
+    for result in scraped_results:
         snippet = result['snippet']
         full_name = f'{person_first_name} {person_last_name}'
         emails = extract_emails(snippet)
@@ -61,7 +64,8 @@ def main():
             'linkedin_followers': linkedin_followers,
             'linkedin_url': linkedin_url,
         })
-        write_json_from_output_folder('profiles_step_3.json', profiles_completed)
+        save_json_to_output_folder('json_profiles_step_3.json', profiles_completed)
+        save_csv_to_output_folder('csv_profiles_step_3.csv', profiles_completed)
         print(f'Progress: {(len(profiles_completed)/len(llm_profiles)*100):.1f}%')
 
 

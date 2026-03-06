@@ -1,6 +1,6 @@
 from api import get_data
 from llm import extract_company_info
-from utils import write_json_from_output_folder, read_json_from_output_folder
+from utils import save_json_to_output_folder, read_json_from_output_folder, save_csv_to_output_folder
 
 
 def get_company_data(query):
@@ -73,7 +73,9 @@ def main():
             'linkedin_followers': llm_company_data['linkedin_followers'],
         })
 
-        write_json_from_output_folder('companies_step_4.json', company_data)
+        save_json_to_output_folder('json_companies_step_4.json', company_data)
+        save_csv_to_output_folder('csv_companies_step_4.csv', company_data)
+
         print(f'Progress: {(len(company_data)/len(profiles_with_company)*100):.1f}%')
 
 

@@ -1,5 +1,5 @@
 import api
-from utils import write_json_from_output_folder
+from utils import save_json_to_output_folder, save_csv_to_output_folder
 
 
 industries = [
@@ -40,7 +40,7 @@ def get_linkedin_profiles(query, pages=1):
         if not 'organicResults' in data:
             break
 
-        for idx, result in enumerate(data['organicResults']):
+        for result in data['organicResults']:
             scraped_profiles.append({
                 'title': result.get('title', ''),
                 'linkedin': result.get('link', ''),
@@ -58,7 +58,7 @@ def main():
     """
 
     site_to_scrape = 'site:linkedin.com/in'
-    num_profiles_to_scrape = 100
+    num_profiles_to_scrape = 300
     max_pages_per_query = 50
 
     combined_profiles = []
@@ -68,13 +68,14 @@ def main():
                 query = f'{site_to_scrape} "{job_title}" "{industry}" "{state}"'
                 profiles = get_linkedin_profiles(query, pages=max_pages_per_query)
                 combined_profiles.extend(profiles)
-                write_json_from_output_folder('profiles_step_1.json', combined_profiles)
+                save_json_to_output_folder('profiles_step_1.json', combined_profiles)
                 print(f'Progress: {((len(combined_profiles) / num_profiles_to_scrape) * 100):.1f}%')
 
                 if len(combined_profiles) >= num_profiles_to_scrape:
                     return
 
-    write_json_from_output_folder('profiles_step_1.json', combined_profiles)
+    save_json_to_output_folder('json_profiles_step_1.json', combined_profiles)
+    save_csv_to_output_folder('csv_profiles_step_1.csv', combined_profiles)
 
 
 if __name__ == '__main__':

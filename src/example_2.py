@@ -1,5 +1,5 @@
 from llm import extract_person_info
-from utils import get_profiles_batches, write_json_from_output_folder, read_json_from_output_folder
+from utils import get_profiles_batches, save_json_to_output_folder, read_json_from_output_folder, save_csv_to_output_folder
 
 
 def remove_duplicates(profiles):
@@ -38,7 +38,8 @@ def main():
             llm_input += f"{profile['displayed_link']}\n"
         llm_extracted_info = extract_person_info(llm_input).model_dump()
         formatted_results.extend(llm_extracted_info['profiles'])
-        write_json_from_output_folder('profiles_step_2.json', formatted_results)
+        save_json_to_output_folder('json_profiles_step_2.json', formatted_results)
+        save_csv_to_output_folder('csv_profiles_step_2.csv', formatted_results)
         print(f'Progress: {(len(formatted_results)/len(unique_profiles)*100):.1f}%')
 
 

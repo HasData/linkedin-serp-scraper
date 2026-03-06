@@ -1,9 +1,7 @@
 import os
 import warnings
-
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
-
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 
@@ -69,7 +67,7 @@ def extract_person_info(paragraph: str) -> ProfileList:
     prompt = ChatPromptTemplate.from_messages(
         [
             ("system", system_prompt),
-            ("human", paragraph),
+            ("human", "{paragraph}"),
         ]
     )
 
@@ -115,7 +113,7 @@ def extract_company_info(paragraph: str) -> Company:
     prompt = ChatPromptTemplate.from_messages(
         [
             ("system", system_prompt),
-            ("human", paragraph),
+            ("human", "{paragraph}"),
         ]
     )
 

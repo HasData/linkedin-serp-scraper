@@ -12,11 +12,28 @@ def read_json_from_output_folder(file_name: str) -> dict:
         return json.load(f)
 
 
-def write_json_from_output_folder(file_name: str, data) -> None:
+def save_json_to_output_folder(file_name: str, data) -> None:
     script_dir = os.path.dirname(os.path.abspath(__file__))
     file_path = os.path.join(script_dir, '..', 'output', file_name)
     with open(file_path, 'w') as f:
         json.dump(data, f, indent=4)
+
+
+def read_csv_from_output_folder(file_name: str):
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    file_path = os.path.join(script_dir, '..', 'output', file_name)
+    with open(file_path, "r", encoding="utf-8") as f:
+        data = list(csv.DictReader(f))
+        return data
+
+
+def save_csv_to_output_folder(file_name: str, data):
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    file_path = os.path.join(script_dir, '..', 'output', file_name)
+    with open(file_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=data[0].keys())
+        writer.writeheader()
+        writer.writerows(data)
 
 
 def get_profiles_batches(profiles: list, batch_size: int=40) -> list:
