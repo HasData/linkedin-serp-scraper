@@ -1,6 +1,8 @@
-from api import get_data
-import json
+import os
 import csv
+
+from api import get_data
+from utils import write_json_from_output_folder
 
 
 industries = [
@@ -13,7 +15,6 @@ industries = [
     'SaaS',
     'telecommunications',
 ]
-
 job_titles = [
     'designer',
     'developer',
@@ -38,8 +39,11 @@ job_titles = [
     'it',
 ]
 
+
 def get_us_states_from_csv():
-    with open("./../us_states.csv", newline="", encoding="utf-8") as f:
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    file_path = os.path.join(script_dir, '..', 'us_states.csv')
+    with open(file_path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         return list(reader)
 
@@ -65,16 +69,10 @@ def get_linkedin_profiles(query, pages=1):
     return scraped_profiles
 
 
-def save_profiles_to_json(profiles):
-    with open('./../profiles.json', 'w') as f:
-        json.dump(profiles, f, indent=4)
-
-
 def main():
-
     all_us_states = [x['State'] for x in get_us_states_from_csv()]
-    combined_profiles = []
     site_to_scrape = 'site:linkedin.com/in'
+    combined_profiles = []
 
     for job_title in job_titles:
         for industry in industries:
@@ -84,12 +82,11 @@ def main():
                 profiles = sorted(profiles, key=lambda x: x['linkedin'])
                 combined_profiles.extend(profiles)
                 if len(combined_profiles) == 200000:
-                    save_profiles_to_json(combined_profiles)
+                    write_json_from_output_folder('profiles_step_1.json', combined_profiles)
                     return
                 print('One state done')
 
-    save_profiles_to_json(combined_profiles)
-    print()
+    write_json_from_output_folder('profiles_step_1.json', combined_profiles)
 
 
 if __name__ == '__main__':

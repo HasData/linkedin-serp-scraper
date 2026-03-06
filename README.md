@@ -2,13 +2,13 @@
 ![Requests](https://img.shields.io/badge/requests-enabled-2ea44f)
 ![dotenv](https://img.shields.io/badge/config-.env-orange)
 
-# Drat 1
+# Draft 2
 # Extract LinkedIn profiles from Google SERP API
 [![HasData_bannner](assets/banner.png)](https://hasdata.com/?utm_source=github&utm_medium=repo&utm_campaign=extract-emails-from-google-search)
 
 Companion code for a YouTube video showing how to find publicly visible LinkedIn profiles from Google search with the [HasData Google SERP API](https://hasdata.com/apis/google-serp-api?utm_source=github&utm_medium=repo&utm_campaign=extract-emails-from-google-search).
 
-> Lightweight tutorial project: query Google SERP data, extract emails from snippets, and rank the best match for a person.
+> Lightweight tutorial project: query Google SERP data, extract LinkedIn profiles, emails, location etc. From search results, and rank the best match for a person.
 
 [![Watch the video](assets/youtube-preview.png)](https://www.youtube.com/watch?v=fxk54eeCjzQ)
 
@@ -24,8 +24,8 @@ This repository includes small Python examples for:
 pip install -r requirements.txt
 ```
 
-Create `.env`:
-LLM_SITe is only if you're using an LLM aggregator
+Create `.env`
+use LLM_SITE is only if you're using an LLM aggregator
 ```env
 HASDATA_API_KEY=your_api_key_here
 LLM_KEY=your_llm_key_here
@@ -81,7 +81,7 @@ extract-emails-from-google-search/
 
 - Python 3.10+
 - A HasData API key
-- An LLM API key
+- A LLM API key
 
 Install dependencies:
 
@@ -91,29 +91,32 @@ pip install -r requirements.txt
 
 ## Configuration
 
-Create a `.env` file in the project root:
-
+Create `.env` in the project root,
+LLM_SITE is only if you're using an LLM aggregator
 ```env
 HASDATA_API_KEY=your_api_key_here
+LLM_KEY=your_llm_key_here
+LLM_SITE=your_llm_site_here
 ```
 
 The scripts load this variable automatically with `python-dotenv`.
 
 ## Input File
 
-Batch mode reads data from `people_info.csv`.
+Example 1 script reads data from the states we want to scrape from `us_states.csv`.
 
 Expected format:
 
 ```csv
-full_name,company
-Roman Milyushkevich,Hasdata
-Sergey Ermakovich,Hasdata
+"State","Abbreviation"
+"Alabama","AL"
+"Alaska","AK"
 ```
 
 ## Scripts
 
-### `scraper.py`
+---
+### `src/example_2.py`
 
 The simplest example. It:
 
@@ -124,11 +127,12 @@ The simplest example. It:
 
 Run:
 
-```bash
-python scraper.py
-```
 
-### `scraper_email_match.py`
+```bash
+python src/example_2.py
+```
+---
+### `src/example_2.py`
 
 Single-person matching mode. It:
 
@@ -140,10 +144,10 @@ Single-person matching mode. It:
 Run:
 
 ```bash
-python scraper_email_match.py
+python src/example_2.py
 ```
-
-### `scraper_file_read.py`
+---
+### `src/example_3.py`
 
 Batch mode for multiple people from CSV. It:
 
@@ -155,8 +159,9 @@ Batch mode for multiple people from CSV. It:
 Run:
 
 ```bash
-python scraper_file_read.py
+python src/example_3.py
 ```
+---
 
 ## How Matching Works
 
@@ -191,7 +196,7 @@ Example:
 
 ## Why This Repo Exists
 
-This project is meant to be extra material for a YouTube tutorial, so the code stays small, readable, and easy to follow. The focus is on demonstrating the core idea clearly rather than building a production-grade enrichment pipeline.
+This project is meant to be extra material for a YouTube tutorial, so the code stays small, readable, and easy to follow. The focus is on demonstrating the core idea clearly rather than building a production-grade pipeline.
 
 ## Use Cases
 

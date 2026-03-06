@@ -1,0 +1,67 @@
+from api import get_data
+from llm import extract_company_info
+from utils import write_json_from_output_folder, read_json_from_output_folder
+
+
+def get_company_data(query, pages=1):
+    scraped_data = []
+    for page_idx in range(pages):
+        data = get_data(query, at_page=page_idx*10)
+
+        if not 'organicResults' in data:
+            print(f'\nNo more results found at page: {page_idx} \nFor this Query: {query}\n')
+            break
+
+        for idx, result in enumerate(data['organicResults']):
+            scraped_data.append({
+                'title': result.get('title', ''),
+                'link': result.get('link', ''),
+                'source': result.get('source', ''),
+                "snippet": result.get('snippet', ''),
+                'displayed_link': result.get('displayedLink', ''),
+            })
+    return scraped_data
+
+
+def main():
+    completed_profiles = read_json_from_output_folder('profiles_step_3.json')
+    company_data = []
+
+    for profile in completed_profiles:
+        if not profile['company_name']:
+            continue
+
+        company_to_search = profile["company_name"]
+
+        scraped_linkedin = get_company_data(f"{company_to_search} site:linkedin.com/company")
+        scraped_ceo = get_company_data(f"{company_to_search} CEO")
+        scraped_headquarters = get_company_data(f"{company_to_search} headquarters")
+        scraped_combined = [*scraped_linkedin, *scraped_ceo, *scraped_headquarters]
+
+        llm_input = f'Extract info on this company called "{company_to_search}", the information you scrape has to match the name of the company\n'
+        llm_input += f'Given these google search results, extract information only on the company {company_to_search}:\n'
+        llm_input += f'Not all information or maybe none of the information is related to the company {company_to_search} only extract related info from the search results\n\n'
+        for idx, scraped_item in enumerate(scraped_combined):
+            llm_input += f'\nGoogle Search Result {idx+1}:\n'
+            llm_input += f"{scraped_item['title']}\n"
+            llm_input += f"Link URL: {scraped_item['link']}\n"
+            llm_input += f"{scraped_item['source']}\n"
+            llm_input += f"{scraped_item['snippet']}\n"
+            llm_input += f"{scraped_item['displayed_link']}\n"
+
+        llm_company_data = extract_company_info(llm_input).model_dump()
+
+        company_data.append({
+            'company_name': profile['company_name'],
+            'company_industry': llm_company_data['company_industry'],
+            'company_ceo': llm_company_data['company_linkedin_url'],
+            'company_headquarters': llm_company_data['company_headquarters'],
+            'company_linkedin': llm_company_data['company_linkedin_url'],
+            'linkedin_followers': llm_company_data['linkedin_followers'],
+        })
+
+        write_json_from_output_folder('companies_step_4.json', company_data)
+
+
+if __name__ == '__main__':
+    main()
