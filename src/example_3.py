@@ -39,9 +39,9 @@ def main():
     for llm_profile in llm_profiles:
         first_name = llm_profile['first_name']
         last_name = llm_profile['last_name']
+        company_name = llm_profile['company_name']
         location = llm_profile['location']
         job_title = llm_profile['job_title']
-        company_name = llm_profile['company_name']
         linkedin_followers = llm_profile['linkedin_followers']
         linkedin_url = llm_profile['linkedin_url']
         term_to_search = f'"{first_name}" "{last_name}"'

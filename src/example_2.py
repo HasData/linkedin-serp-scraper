@@ -24,6 +24,7 @@ def main():
     profiles = read_json_from_output_folder('json_profiles_step_1.json')
     unique_profiles = remove_duplicates(profiles)
 
+    # batch_size=40 --- 1000 profiles per 0.05$
     profiles_batches = get_profiles_batches(unique_profiles, batch_size=40)
     formatted_results = []
 

@@ -14,19 +14,15 @@ industries = [
 ]
 
 job_titles = [
-    'CTO',
     'CEO',
-    'developer',
-    'engineer',
-    'lead',
 ]
 
 us_states = [
+    'New York',
     'California',
     'Colorado',
     'Florida',
     'Kansas',
-    'New York',
     'Texas',
     'Utah',
 ]

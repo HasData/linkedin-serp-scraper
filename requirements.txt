@@ -1,6 +1,6 @@
 requests
-pydantic
 python-dotenv
+pydantic
 langchain-openai
 langchain
 langchain-core

@@ -9,7 +9,7 @@ Companion code for a YouTube video showing how to find publicly visible LinkedIn
 
 > Lightweight tutorial project: query Google SERP data, extract LinkedIn profiles, emails, location etc. From search results, and rank the best match for a person.
 
-[![Watch the video](assets/youtube-preview.png)](https://www.youtube.com/watch?v=fxk54eeCjzQ)
+[![Watch the video](assets/youtube-preview.png)](https://youtu.be/s0yGUf02IrQ)
 
 This repository includes small Python examples for:
 
