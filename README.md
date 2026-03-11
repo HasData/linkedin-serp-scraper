@@ -3,13 +3,13 @@
 ![dotenv](https://img.shields.io/badge/config-.env-orange)
 
 # Extract LinkedIn profiles from Google SERP API
-[![HasData_bannner](assets/banner.png)](https://hasdata.com/?utm_source=github&utm_medium=repo&utm_campaign=extract-emails-from-google-search)
+[![HasData_bannner](assets/banner.png)](https://hasdata.com/?utm_source=github&utm_medium=repo&utm_campaign=linkedin-serp-scraper)
 
-Companion code for a YouTube video showing how to find publicly visible LinkedIn profiles from Google search with the [HasData Google SERP API](https://hasdata.com/apis/google-serp-api?utm_source=github&utm_medium=repo&utm_campaign=extract-emails-from-google-search).
+Companion code for a YouTube video showing how to find publicly visible LinkedIn profiles from Google search with the [HasData Google SERP API](https://hasdata.com/apis/google-serp-api?utm_source=github&utm_medium=repo&utm_campaign=linkedin-serp-scraper).
 
 > Lightweight tutorial project: query Google SERP data, extract LinkedIn profiles, emails, location etc. From search results, and rank the best match for a person.
 
-[![Watch the video](assets/youtube-preview.png)](https://youtu.be/5BLQ2CepOFs)
+[![Watch the video](assets/youtube-preview.png)](https://www.youtube.com/watch?v=5BLQ2CepOFs)
 
 This repository includes small Python examples for:
 
