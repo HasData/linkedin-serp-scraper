@@ -4,22 +4,33 @@ from dotenv import load_dotenv
 
 
 load_dotenv()
-HAS_DATA_API_KEY = os.getenv('HAS_DATA_API_KEY')
+HASDATA_API_KEY = os.getenv("HASDATA_API_KEY") or os.getenv("HAS_DATA_API_KEY")
 
-URL = 'https://api.hasdata.com/scrape/google/serp'
+URL = "https://api.hasdata.com/scrape/google/serp"
 
 HEADERS = {
-    'x-api-key': HAS_DATA_API_KEY,
-    'Content-Type': "application/json"
+    "x-api-key": HASDATA_API_KEY,
+    "Content-Type": "application/json",
 }
 
 
-def get_data(q: str, at_page=1) -> dict:
+def get_data(q: str, at_page: int = 0) -> dict:
+    if not HASDATA_API_KEY:
+        raise RuntimeError(
+            "Missing HasData API key. Set HASDATA_API_KEY in your .env file."
+        )
+    if at_page < 0:
+        raise ValueError("at_page must be >= 0")
+
     params = {
         "q": q,
         "start": at_page,
     }
-    response = requests.get(url=URL, params=params, headers=HEADERS)
-    response = response.json()
-    return response
+    response = requests.get(url=URL, params=params, headers=HEADERS, timeout=30)
+    response.raise_for_status()
 
+    try:
+        return response.json()
+    except ValueError as exc:
+        snippet = response.text[:300]
+        raise RuntimeError(f"Invalid JSON from HasData API: {snippet}") from exc
