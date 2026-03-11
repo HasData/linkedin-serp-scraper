@@ -35,13 +35,21 @@ def main():
 
     completed_profiles = read_json_from_output_folder('json_profiles_step_3.json')
     profiles_with_company = [x for x in completed_profiles if x["company_name"]]
+    unique_company_names = []
+    seen_companies = set()
+    for profile in profiles_with_company:
+        company_name = profile["company_name"].strip()
+        if not company_name:
+            continue
+        company_key = company_name.lower()
+        if company_key in seen_companies:
+            continue
+        seen_companies.add(company_key)
+        unique_company_names.append(company_name)
+
     company_data = []
 
-    for profile in profiles_with_company:
-        if not profile['company_name']:
-            continue
-
-        company_to_search = profile["company_name"]
+    for company_to_search in unique_company_names:
 
         scraped_linkedin = get_company_data(f"{company_to_search} site:linkedin.com/company")
         scraped_ceo = get_company_data(f"{company_to_search} CEO")
@@ -65,7 +73,7 @@ def main():
         llm_company_data = extract_company_info(llm_input).model_dump()
 
         company_data.append({
-            'company_name': profile['company_name'],
+            'company_name': company_to_search,
             'company_industry': llm_company_data['company_industry'],
             'company_ceo': llm_company_data['company_ceo'],
             'company_headquarters': llm_company_data['company_headquarters'],
@@ -76,7 +84,7 @@ def main():
         save_json_to_output_folder('json_companies_step_4.json', company_data)
         save_csv_to_output_folder('csv_companies_step_4.csv', company_data)
 
-        print(f'Progress: {(len(company_data)/len(profiles_with_company)*100):.1f}%')
+        print(f'Progress: {(len(company_data)/len(unique_company_names)*100):.1f}%')
 
 
 if __name__ == '__main__':
