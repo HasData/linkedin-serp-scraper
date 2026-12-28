@@ -10,8 +10,10 @@ warnings.filterwarnings("ignore", category=UserWarning)
 load_dotenv()
 
 
-llm_model = 'gpt-4o-mini-2024-07-18'
+llm_model = 'gpt-6-luna'
 temperature = 0
+# gpt-6-luna rejects temperature=0 unless reasoning is turned off
+reasoning_effort = 'none'
 LLM_KEY = os.getenv("LLM_KEY")
 LLM_SITE = os.getenv("LLM_SITE")
 
@@ -19,6 +21,7 @@ LLM_SITE = os.getenv("LLM_SITE")
 llm = ChatOpenAI(
     model=llm_model,
     temperature=temperature,
+    reasoning_effort=reasoning_effort,
     api_key=LLM_KEY,
     base_url=LLM_SITE,
 )
